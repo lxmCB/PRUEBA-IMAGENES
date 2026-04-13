@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Allin | Consciencia Frutal</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+    <style>
+        /* CONFIGURACIÓN GLOBAL */
+        @import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,100..900;1,9..144,100..900&family=Playfair+Display:ital,wght@1,900&family=Plus+Jakarta+Sans:wght@200;400;600;700;800&display=swap');
+
+        :root {
+            --bg: #fcfbf7; 
+            --accent: #3d5a35; 
+            --pitaya: #ff8fa3; 
+            --logo-morado: #c094c4; 
+            --nav-bg: #f7f2f8; 
+            --text: #0f110d;
+            --max-width: 1440px; 
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            cursor: crosshair;
+            scroll-behavior: smooth;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .container-custom {
+            max-width: var(--max-width);
+            margin: 0 auto;
+            width: 100%;
+            padding: 0 2rem;
+        }
+
+        /* LOGO */
+        .font-logo {
+            font-family: "Times New Roman", Times, serif;
+            text-transform: uppercase;
+            font-weight: 700;
+            letter-spacing: 0.12em; 
+            line-height: 1;
+            display: flex;
+            align-items: baseline;
+        }
+        .logo-a-inverted { display: inline-block; transform: rotate(180deg); margin-right: 0.12em; line-height: 0.7; }
+        .font-rappi { font-family: 'Playfair Display', serif; font-style: italic; font-weight: 900; }
+
+        /* CARRUSEL HORIZONTAL */
+        .product-scroll-container {
+            display: flex;
+            gap: 2rem;
+            overflow-x: auto;
+            scroll-snap-type: x mandatory;
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+            padding: 1rem 0 2rem 0;
+            scroll-behavior: smooth;
+        }
+        .product-scroll-container::-webkit-scrollbar { display: none; }
+        .product-card {
+            flex: 0 0 280px;
+            scroll-snap-align: start;
+        }
+        @media (min-width: 768px) { .product-card { flex: 0 0 320px; } }
+
+        .scroll-arrow {
+            width: 45px; height: 45px;
+            background: white;
+            border: 1px solid rgba(0,0,0,0.05);
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            z-index: 10;
+        }
+        .scroll-arrow:hover { background: var(--accent); color: white; transform: scale(1.1); }
+
+        /* ONDAS */
+        .wave-background { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+        .wave-svg { position: absolute; width: 250%; height: auto; fill: none; stroke-width: 1.5; animation: moveWave 25s linear infinite; }
+        .wave-top { top: -5%; stroke: var(--pitaya); opacity: 0.15; }
+        @keyframes moveWave { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+
+        /* PANELES LATERALES */
+        .side-panel {
+            position: fixed; right: 0; top: 0; height: 100%; width: 100%; max-width: 450px;
+            background: white; z-index: 500; box-shadow: -20px 0 50px rgba(0,0,0,0.1);
+            padding: 2.2rem; display: flex; flex-direction: column;
+            transform: translateX(100%); 
+            transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .side-panel.active { transform: translateX(0); }
+
+        /* CLUB ALLIN */
+        .reward-track { display: flex; justify-content: space-between; align-items: center; padding: 2rem 0; position: relative; }
+        .reward-line { position: absolute; top: 50%; left: 5%; width: 90%; height: 2px; background: #eee; z-index: 0; transform: translateY(-50%); }
+        .reward-seed { width: 34px; height: 34px; border-radius: 50%; background: white; border: 2px solid #eee; position: relative; z-index: 1; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 800; color: #ccc; }
+        .reward-seed.active { border-color: var(--accent); background: var(--accent); color: white; transform: scale(1.1); }
+
+        /* IMÁGENES */
+        .cart-img-box { width: 85px; height: 85px; border-radius: 1.5rem; background: var(--nav-bg); flex-shrink: 0; overflow: hidden; }
+        .cart-img-box img { width: 100%; height: 100%; object-fit: cover; }
+        
+        .product-card { background: #fff; border-radius: 2.5rem; transition: transform 0.4s cubic-bezier(0.19, 1, 0.22, 1); border: 1px solid rgba(0,0,0,0.03); box-shadow: 0 15px 40px rgba(0,0,0,0.02); overflow: hidden; }
+        .product-card img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.7s ease; }
+        .product-card:hover img { transform: scale(1.05); }
+
+        .checkout-input-v2 { width: 100%; border: 1px solid #ddd; border-radius: 8px; padding: 12px 16px; font-size: 14px; transition: all 0.2s; color: black; background: white; }
+        .checkout-input-v2.error { border-color: #ff8fa3 !important; background: #fff8f9 !important; animation: shake 0.4s; }
+
+        .footer-habla { font-family: 'Fraunces', serif; font-weight: 900; line-height: 0.9; text-transform: uppercase; }
+        .social-circle { width: 48px; height: 48px; border: 1.5px solid rgba(255, 255, 255, 0.15); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; transition: all 0.3s ease; }
+        
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        
+        #checkout-page, #success-modal { position: fixed; inset: 0; background: #fff; display: none; overflow-y: auto; z-index: 1000; }
+
+        .topping-item { display: flex; align-items: center; justify-content: space-between; padding: 1rem; border-radius: 1rem; border: 1px solid #eee; margin-bottom: 0.5rem; cursor: pointer; transition: 0.3s; }
+        .topping-item.selected { background: var(--accent); color: white; border-color: var(--accent); }
+    </style>
+</head>
+<body>
+
+    <!-- NAVEGACIÓN -->
+    <nav class="fixed w-full z-40 px-6 md:px-12 py-6 md:py-8 bg-[var(--nav-bg)]/90 backdrop-blur-md border-b border-black/5 text-black">
+        <div class="container-custom flex justify-between items-center">
+            <div class="font-logo text-2xl md:text-3xl cursor-pointer" onclick="window.scrollTo(0,0)">
+                <span><span class="logo-a-inverted">V</span>LL</span><span class="text-[var(--logo-morado)]">IN</span>
+            </div>
+            <div class="hidden md:flex space-x-12 text-[10px] uppercase font-bold tracking-[0.4em]">
+                <a href="#shop" class="hover:text-[var(--pitaya)] transition-colors">Menú</a>
+                <a href="#about-anchor" class="hover:text-[var(--pitaya)] transition-colors">NOSOTROS</a>
+                <a href="javascript:void(0)" onclick="openRewards()" class="hover:text-[var(--pitaya)] transition-colors">CLUB ALLIN</a>
+            </div>
+            <div onclick="openCart()" class="text-[10px] font-bold uppercase tracking-widest border-b border-black/20 pb-1 cursor-pointer hover:text-[var(--pitaya)] transition-all">
+                Carrito (<span id="cart-count">0</span>)
+            </div>
+        </div>
+    </nav>
+
+    <div id="overlay" class="fixed inset-0 bg-black/40 backdrop-blur-sm z-[490] hidden" onclick="closeAllPanels()"></div>
+
+    <!-- PANEL CLUB ALLIN -->
+    <div id="rewards-panel" class="side-panel text-black">
+        <div class="flex justify-between items-start mb-8">
+            <div><span class="text-[10px] font-bold text-[var(--accent)] uppercase tracking-[0.3em] block mb-2">Comunidad</span><h2 class="font-serif text-3xl italic tracking-tighter leading-tight">Club Allin</h2></div>
+            <button onclick="closeAllPanels()" class="text-xl opacity-20 hover:opacity-100">✕</button>
+        </div>
+        <div class="flex-grow overflow-y-auto no-scrollbar">
+            <div class="bg-gray-50 rounded-3xl p-6 mb-8 text-center">
+                <p class="text-[10px] font-bold uppercase tracking-[0.2em] mb-4 opacity-40">Mis Points acumulados</p>
+                <div class="reward-track px-2">
+                    <div class="reward-line"></div>
+                    <div class="reward-seed active">1</div><div class="reward-seed active">2</div><div class="reward-seed active">3</div><div class="reward-seed">4</div><div class="reward-seed">5</div><div class="reward-gift">🎁</div>
+                </div>
+                <p class="text-[11px] mt-4 font-bold text-[var(--accent)] uppercase">¡Solo 3 points más!</p>
+            </div>
+            <div class="space-y-4">
+                <div class="p-5 bg-white rounded-3xl border border-black/5 shadow-sm">
+                    <h4 class="font-bold text-[11px] uppercase tracking-wider">Beneficio 6 Points</h4>
+                    <p class="text-[10px] opacity-60 mt-2">10% de descuento en cualquier producto al completar tu 6to punto.</p>
+                </div>
+                <div class="p-5 bg-[#fdf5f6] rounded-3xl border border-pink-100 shadow-sm">
+                    <h4 class="font-bold text-[11px] uppercase tracking-wider text-[var(--pitaya)]">Regalo de Cumpleaños</h4>
+                    <p class="text-[10px] opacity-70 mt-2">Clientes frecuentes: Galleta gratis o 2 toppings a elección.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <div id="main-content">
+        <!-- Hero -->
+        <section class="min-h-[100vh] flex flex-col justify-center px-6 md:px-12 pt-32 pb-20 relative overflow-hidden text-black">
+            <div class="wave-background"><svg class="wave-svg wave-top" viewBox="0 0 1440 320"><path d="M0,160C120,180,240,220,360,213.3C480,207,600,153,720,146.7C840,140,960,180,1080,193.3C1200,207,1320,193,1380,186.7L1440,180" stroke-linecap="round"></path></svg></div>
+            <div class="container-custom grid lg:grid-cols-2 gap-16 items-center relative z-10">
+                <div class="py-12">
+                    <div class="hero-accent-box"><div class="hero-line"></div><span class="hero-label uppercase">Essential Nutrition</span></div>
+                    <h1 class="font-serif text-[clamp(4.5rem,11vw,10.5rem)] font-black leading-[0.9]">PURA <br> <span class="italic text-[var(--pitaya)]">FRUTA</span></h1>
+                    <div class="mt-16 flex items-center gap-12">
+                        <p class="text-base md:text-xl max-w-sm leading-relaxed opacity-60 font-medium italic">Nutrición diseñada para estimular tus sentidos.</p>
+                        <a href="#shop" class="shrink-0 w-[140px] h-[140px] rounded-full border border-[var(--accent)] flex items-center justify-center text-[11px] font-black uppercase hover:bg-[var(--accent)] hover:text-white transition-all shadow-md">Shop Now</a>
+                    </div>
+                </div>
+                <div class="flex justify-center lg:justify-end">
+                    <div class="w-full max-w-md aspect-[4/5] bg-gray-100 rounded-[4rem]"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECCIONES DE PRODUCTOS -->
+        <section id="shop" class="py-10">
+            
+            <!-- SMOOTHIES CATEGORY -->
+            <div class="category-row">
+                <div class="row-glow glow-smoothies"></div>
+                <div class="container-custom relative">
+                    <div class="flex justify-between items-end mb-12 border-b border-black/5 pb-8">
+                        <h2 class="font-serif text-5xl md:text-6xl font-black italic tracking-tighter">Smoothies</h2>
+                        <div class="flex gap-4">
+                            <div class="scroll-arrow" onclick="scrollSection('smoothies-list', -400)">←</div>
+                            <div class="scroll-arrow" onclick="scrollSection('smoothies-list', 400)">→</div>
+                        </div>
+                    </div>
+                    <div id="smoothies-list" class="product-scroll-container">
+                        <!-- BANANA -->
+                        <div class="product-card group" onclick="openCustomizer('Power Banana', 'smoothie', 25, 'SMOOTHIE-BANANA.png')">
+                            <div class="aspect-[3/4] relative">
+                                <img src="SMOOTHIE-BANANA.png">
+                                <div class="absolute inset-0 flex items-center justify-center bg-black/0 group-hover:bg-black/10 transition-all">
+                                    <span class="text-white text-[10px] font-black uppercase opacity-0 group-hover:opacity-100">Personalizar</span>
+                                </div>
+                            </div>
+                            <div class="p-8">
+                                <span class="text-[9px] font-black uppercase text-[var(--accent)] block mb-1">RECUPERACIÓN MUSCULAR</span>
+                                <div class="flex justify-between items-center"><h3 class="font-serif text-2xl">Power Banana</h3><span class="font-bold italic">S/ 25</span></div>
+                            </div>
+                        </div>
+                        <!-- ALOHA -->
+                        <div class="product-card group" onclick="openCustomizer('Aloha', 'smoothie', 25, 'SOMOOTHIE-FRESA.png')">
+                            <div class="aspect-[3/4] relative">
+                                <img src="SOMOOTHIE-FRESA.png">
+                                <div class="absolute inset-0 flex items-center justify-center bg-black/0 group-hover:bg-black/10 transition-all">
+                                    <span class="text-white text-[10px] font-black uppercase opacity-0 group-hover:opacity-100">Personalizar</span>
+                                </div>
+                            </div>
+                            <div class="p-8">
+                                <span class="text-[9px] font-black uppercase text-[var(--accent)] block mb-1">SALUD DIGESTIVA</span>
+                                <div class="flex justify-between items-center"><h3 class="font-serif text-2xl">Aloha</h3><span class="font-bold italic">S/ 25</span></div>
+                            </div>
+                        </div>
+                        <!-- SOLAR -->
+                        <div class="product-card group" onclick="openCustomizer('Solar Glow', 'smoothie', 25, 'SMOOTHIE-NARANJA.png')">
+                            <div class="aspect-[3/4] relative">
+                                <img src="SMOOTHIE-NARANJA.png">
+                                <div class="absolute inset-0 flex items-center justify-center bg-black/0 group-hover:bg-black/10 transition-all">
+                                    <span class="text-white text-[10px] font-black uppercase opacity-0 group-hover:opacity-100">Personalizar</span>
+                                </div>
+                            </div>
+                            <div class="p-8">
+                                <span class="text-[9px] font-black uppercase text-[var(--accent)] block mb-1">HIDRATACIÓN</span>
+                                <div class="flex justify-between items-center"><h3 class="font-serif text-2xl">Solar Glow</h3><span class="font-bold italic">S/ 25</span></div>
+                            </div>
+                        </div>
+                        <!-- ZEN BLUE -->
+                        <div class="product-card group" onclick="openCustomizer('Zen Blue', 'smoothie', 25, 'SMOOTHIE-AZUL.png')">
+                            <div class="aspect-[3/4] relative">
+                                <img src="SMOOTHIE-AZUL.png">
+                                <div class="absolute inset-0 flex items-center justify-center bg-black/0 group-hover:bg-black/10 transition-all">
+                                    <span class="text-white text-[10px] font-black uppercase opacity-0 group-hover:opacity-100">Personalizar</span>
+                                </div>
+                            </div>
+                            <div class="p-8">
+                                <span class="text-[9px] font-black uppercase text-[var(--accent)] block mb-1">DOPAMINA</span>
+                                <div class="flex justify-between items-center"><h3 class="font-serif text-2xl">Zen Blue</h3><span class="font-bold italic">S/ 25</span></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- HELADOS CATEGORY -->
+            <div class="category-row">
+                <div class="row-glow glow-helados"></div>
+                <div class="container-custom relative">
+                    <div class="flex justify-between items-end mb-12 border-b border-black/5 pb-8">
+                        <h2 class="font-serif text-5xl md:text-6xl font-black italic tracking-tighter">Helados</h2>
+                        <div class="flex gap-4">
+                            <div class="scroll-arrow" onclick="scrollSection('helados-list', -400)">←</div>
+                            <div class="scroll-arrow" onclick="scrollSection('helados-list', 400)">→</div>
+                        </div>
+                    </div>
+                    <div id="helados-list" class="product-scroll-container">
+                        <div class="product-card group" onclick="openCustomizer('Helado de Tuna', 'helado', 15, 'HELADO-TUNA.png')">
+                            <div class="aspect-square relative"><img src="HELADO-TUNA.png"></div>
+                            <div class="p-8 flex justify-between items-center"><h3 class="font-serif text-2xl">Helado de Tuna</h3><span class="font-bold italic">S/ 15</span></div>
+                        </div>
+                        <div class="product-card group" onclick="openCustomizer('Helado de Açaí', 'helado', 15, 'HELADO-DE-ACAI.png')">
+                            <div class="aspect-square relative"><img src="HELADO-DE-ACAI.png"></div>
+                            <div class="p-8 flex justify-between items-center"><h3 class="font-serif text-2xl">Helado de Açaí</h3><span class="font-bold italic">S/ 15</span></div>
+                        </div>
+                        <div class="product-card group" onclick="openCustomizer('Helado de Camu Camu', 'helado', 15, 'HELADO-CAMU-CAMU.png')">
+                            <div class="aspect-square relative"><img src="HELADO-CAMU-CAMU.png"></div>
+                            <div class="p-8 flex justify-between items-center"><h3 class="font-serif text-2xl">Helado de Camu Camu</h3><span class="font-bold italic">S/ 15</span></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- POSTRES CATEGORY -->
+            <div class="category-row">
+                <div class="row-glow glow-postres"></div>
+                <div class="container-custom relative">
+                    <div class="flex justify-between items-end mb-12 border-b border-black/5 pb-8">
+                        <h2 class="font-serif text-5xl md:text-6xl font-black italic tracking-tighter">Postres</h2>
+                        <div class="flex gap-4">
+                            <div class="scroll-arrow" onclick="scrollSection('postres-list', -400)">←</div>
+                            <div class="scroll-arrow" onclick="scrollSection('postres-list', 400)">→</div>
+                        </div>
+                    </div>
+                    <div id="postres-list" class="product-scroll-container">
+                        <div class="product-card group" onclick="openCustomizer('Galleta Berry Cacao 70%', 'postres', 8, 'GALLETA-ARANDANOS-Y-CACAO.png')">
+                            <div class="aspect-square relative"><img src="GALLETA-ARANDANOS-Y-CACAO.png"></div>
+                            <div class="p-8 flex justify-between items-center"><h3 class="font-serif text-2xl">Berry Cacao 70%</h3><span class="font-bold italic">S/ 8</span></div>
+                        </div>
+                        <div class="product-card group" onclick="openCustomizer('Bombón Yogurt', 'postres', 6, 'BOMBOM-DE-CHOCOLATE.png')">
+                            <div class="aspect-square relative"><img src="BOMBOM-DE-CHOCOLATE.png"></div>
+                            <div class="p-8 flex justify-between items-center"><h3 class="font-serif text-2xl">Bombón Yogurt</h3><span class="font-bold italic">S/ 6</span></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- FOOTER RESTAURADO -->
+        <footer id="about" class="py-16 bg-[var(--accent)] text-white relative">
+            <div id="about-anchor" class="absolute -top-32"></div>
+            <div class="container-custom relative z-10">
+                <div class="grid lg:grid-cols-2 gap-12 items-start mb-16">
+                    <h2 class="footer-habla text-[clamp(2.5rem,6vw,6.5rem)] font-black leading-[0.9] text-white uppercase">LA <br> TIERRA <br> <span class="italic text-[var(--pitaya)]">HABLA</span></h2>
+                    <div class="space-y-6">
+                        <p class="text-sm md:text-base opacity-70 italic">Somos el vínculo entre la tierra peruana y tu estilo de vida cotidiano.</p>
+                        <div class="grid grid-cols-2 gap-10 pt-6 border-t border-white/5">
+                            <div><p class="text-[9px] font-bold uppercase text-[var(--pitaya)] mb-2">Pidenos por</p><span class="font-rappi text-3xl md:text-5xl">Rappi</span></div>
+                            <div><p class="text-[9px] font-bold uppercase text-[var(--pitaya)] mb-2">Contacto</p><a href="mailto:hola@allin.pe" class="font-serif text-xl block">hola@allin.pe</a><p class="font-bold text-lg mt-1">+51 987723610</p></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="pt-10 border-t border-white/10 grid grid-cols-1 md:grid-cols-3 gap-8 items-center">
+                    <div class="flex gap-5">
+                        <a href="#" class="social-circle"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path></svg></a>
+                        <a href="#" class="social-circle"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-1.13-.31-2.34-.25-3.41.33-.71.38-1.25 1.03-1.51 1.8-.29.81-.28 1.72.02 2.52.43 1.17 1.39 2.13 2.58 2.52 1.08.38 2.29.31 3.32-.21.84-.43 1.53-1.14 1.9-1.98.24-.55.35-1.14.36-1.74-.01-4.43-.01-8.85-.01-13.27z"/></svg></a>
+                    </div>
+                    <p class="text-[9px] text-white/50 text-center uppercase tracking-widest italic">© 2026 ALLIN Perú — Life Style orgánico</p>
+                    <p class="text-[10px] text-right text-white font-serif italic">Av. La Encalada 1234, Surco</p>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- PÁGINA DE CHECKOUT -->
+    <div id="checkout-page" class="bg-white text-black">
+        <div class="checkout-header border-b py-6 bg-white sticky top-0 z-10">
+            <div class="container-custom flex justify-between items-center">
+                <div class="font-logo text-2xl"><span><span class="logo-a-inverted">V</span>LL</span><span class="text-[var(--logo-morado)]">IN</span></div>
+                <button onclick="backFromCheckout()" class="text-[10px] font-bold uppercase tracking-widest opacity-40">Regresar</button>
+            </div>
+        </div>
+        <div class="container-custom py-16">
+            <div class="grid lg:grid-cols-[1fr_400px] gap-16 items-start">
+                <div class="space-y-12">
+                    <div>
+                        <div class="checkout-step-title text-[var(--accent)] font-bold mb-6 uppercase flex items-center gap-3">
+                            <span class="bg-[var(--accent)] text-white w-6 h-6 inline-flex items-center justify-center rounded-full text-xs">1</span> CONTACTO
+                        </div>
+                        <div class="grid grid-cols-2 gap-4 mb-4">
+                            <input type="text" id="chk-name" placeholder="Nombre" class="checkout-input-v2">
+                            <input type="text" id="chk-lastname" placeholder="Apellido" class="checkout-input-v2">
+                        </div>
+                        <input type="email" id="chk-email" placeholder="Correo" class="checkout-input-v2 mb-4">
+                        <input type="tel" id="chk-phone" placeholder="Celular" class="checkout-input-v2">
+                    </div>
+                    <div>
+                        <div class="checkout-step-title text-[var(--accent)] font-bold mb-6 uppercase flex items-center gap-3">
+                            <span class="bg-[var(--accent)] text-white w-6 h-6 inline-flex items-center justify-center rounded-full text-xs">2</span> ENVÍO
+                        </div>
+                        <input type="text" id="chk-address" placeholder="Dirección completa" class="checkout-input-v2">
+                    </div>
+                    <div>
+                        <div class="checkout-step-title text-[var(--accent)] font-bold mb-6 uppercase flex items-center gap-3">
+                            <span class="bg-[var(--accent)] text-white w-6 h-6 inline-flex items-center justify-center rounded-full text-xs">3</span> MÉTODO DE PAGO
+                        </div>
+                        <div class="payment-box">
+                            <div class="payment-row" onclick="selectPayment('tarjeta')">
+                                <div id="radio-tarjeta" class="payment-radio active"></div><span class="font-bold text-xs uppercase">Tarjeta</span>
+                            </div>
+                            <div id="card-details-panel" class="p-6 bg-gray-50 border-b">
+                                <input type="text" id="card-num" placeholder="Número tarjeta" class="checkout-input-v2 mb-4 bg-white" maxlength="19">
+                                <div class="grid grid-cols-2 gap-4">
+                                    <input type="text" id="card-exp" placeholder="MM/AA" class="checkout-input-v2 bg-white" maxlength="5">
+                                    <input type="password" id="card-cvv" placeholder="CVV" class="checkout-input-v2 bg-white" maxlength="4">
+                                </div>
+                            </div>
+                            <div class="payment-row" onclick="selectPayment('yape')">
+                                <div id="radio-yape" class="payment-radio"></div><span class="font-bold text-xs uppercase">Yape / Plin</span>
+                            </div>
+                            <div id="qr-panel" class="p-8 bg-gray-50 border-b hidden text-center">
+                                <div class="w-32 h-32 bg-white mx-auto flex items-center justify-center border-2 border-black/5 rounded-xl shadow-sm">
+                                    <svg width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+                                </div>
+                                <p class="text-[9px] mt-4 font-bold uppercase text-[var(--accent)]">Titular: Allin Perú</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-[#fcfbf7] p-8 rounded-3xl border border-black/5 shadow-sm sticky top-24">
+                    <h3 class="font-serif text-xl italic mb-8 border-b pb-4">Resumen</h3>
+                    <div id="checkout-items-list" class="space-y-6"></div>
+                    <div class="pt-8 border-t flex justify-between items-baseline"><span class="font-bold text-[10px] uppercase">Total</span><span id="chk-total" class="font-serif text-3xl font-black italic">S/ 0.00</span></div>
+                    <button onclick="finishOrder()" class="w-full bg-[var(--accent)] text-white py-5 rounded-xl font-bold uppercase mt-10 hover:opacity-95 shadow-xl transition-all">FINALIZAR COMPRA →</button>
+                    <p id="validation-error" class="text-[9px] text-red-500 font-bold text-center mt-4 hidden uppercase tracking-widest">Faltan campos obligatorios</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL ÉXITO -->
+    <div id="success-modal" class="flex-col items-center justify-center text-center p-10 text-black">
+        <div class="w-24 h-24 bg-[var(--accent)] rounded-full flex items-center justify-center text-white mb-8 shadow-xl animate__animated animate__zoomIn"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg></div>
+        <h2 class="font-serif text-5xl italic mb-4">¡Pedido Recibido!</h2>
+        <p class="text-base opacity-70 italic mb-10 max-w-sm mx-auto">Gracias por comprar en Allin, nos comunicaremos contigo enseguida.</p>
+        <button onclick="resetApp()" class="text-[11px] font-bold uppercase border-b border-black/20 pb-1 hover:text-[var(--pitaya)] transition-all">Volver al inicio</button>
+    </div>
+
+    <!-- PERSONALIZACIÓN MODAL -->
+    <div id="custom-panel" class="side-panel text-black">
+        <div class="flex justify-between items-start mb-8">
+            <h2 id="custom-product-name" class="font-serif text-3xl italic tracking-tighter">Producto</h2>
+            <button onclick="closeAllPanels()" class="text-xl opacity-20 hover:opacity-100">✕</button>
+        </div>
+        <div class="flex-grow overflow-y-auto no-scrollbar">
+            <div id="base-ingredients-box" class="mb-8 p-4 bg-gray-50 rounded-2xl hidden">
+                <p class="text-[9px] font-black uppercase text-[var(--accent)] mb-2 tracking-widest">Base del producto</p>
+                <p id="base-ingredients-text" class="text-[10px] leading-relaxed opacity-60 italic"></p>
+            </div>
+            <div id="dynamic-selectors" class="mb-10"></div>
+            <p id="extras-title" class="text-[10px] font-bold uppercase opacity-40 mb-6 tracking-widest">Extras</p>
+            <div id="toppings-container" class="flex flex-col"></div>
+        </div>
+        <div class="pt-8 border-t border-black/5">
+            <div class="flex justify-between mb-4 px-1"><span class="text-[10px] font-bold uppercase opacity-30 tracking-widest">Subtotal</span><span id="custom-total-price" class="font-serif text-2xl font-black italic">S/ 0.00</span></div>
+            <button onclick="confirmAddToCart()" class="w-full bg-[var(--accent)] text-white py-5 rounded-3xl font-bold uppercase shadow-xl tracking-widest">Añadir al Carrito</button>
+        </div>
+    </div>
+
+    <!-- CARRITO -->
+    <div id="cart-panel" class="side-panel text-black">
+        <div class="h-full flex flex-col">
+            <div class="flex justify-between items-start mb-8"><h2 class="font-serif text-3xl italic tracking-tighter">Carrito</h2><button onclick="closeAllPanels()" class="text-xl opacity-20 hover:opacity-100">✕</button></div>
+            <div id="cart-items-list" class="flex-grow flex flex-col overflow-y-auto"></div>
+            <div id="cart-footer" class="pt-8 border-t border-black/5 hidden">
+                <div class="flex justify-between mb-6 px-1 font-bold uppercase text-xs tracking-widest"><span>Total</span><span id="cart-grand-total">S/ 0.00</span></div>
+                <button onclick="goToCheckout()" class="w-full bg-[var(--accent)] text-white py-5 rounded-3xl font-bold uppercase tracking-widest shadow-xl">Continuar</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const toppingOptions = {
+            smoothie: [{ name: 'Proteína Vegetal (Gym)', price: 5 }, { name: 'Chía Orgánica', price: 2 }, { name: 'Trozos Chocolate 70%', price: 4 }, { name: 'Colágeno Hidrolizado', price: 4 }, { name: 'Mix Frutos Rojos', price: 5 }],
+            helado: [{ name: 'Pistacho Gourmet', price: 3 }, { name: 'Granola con Miel', price: 2 }],
+            postres: [{ name: 'Mantequilla Almendra', price: 3 }, { name: 'Arándanos frescos', price: 3 }],
+            waffles: [{ name: 'Mix frutos rojos', price: 5 }]
+        };
+
+        const smoothieBases = {
+            'Power Banana': 'Plátano orgánico, piña, café espresso orgánico, cacao orgánico, mantequilla de cacahuete orgánica, monohidrato de creatina, proteína vegetal orgánica, sal rosa del Himalaya, agua.',
+            'Aloha': 'Fresa, plátano orgánico, papaya, glutamina, yogur de coco, linaza molida orgánica, frambuesa liofilizada, proteína vegetal orgánica, agua.',
+            'Solar Glow': 'Limón orgánico, piña, mango, plátano orgánico, electrolitos, agua de coco orgánica, sal rosa del Himalaya, crema batida de coco casera orgánica.',
+            'Zen Blue': 'Plátano orgánico, piña, proteína vegetal de vainilla, melena de león orgánica, espirulina azul orgánica, crema batida de coco orgánica, agua filtrada.'
+        };
+
+        const cupSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2H7L8 22H16L17 2Z"/><path d="M7 6H17"/></svg>`;
+        const iceCreamSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 7H3L5 21H19L21 7Z"/><path d="M3 11H21"/></svg>`;
+
+        let cart = []; let currentProductName = ''; let currentImg = ''; let basePrice = 0; let currentCategory = ''; let selectedToppings = new Set(); let currentSizePrice = 0; let currentSizeName = ''; let currentTemp = 'Normal';
+
+        function scrollSection(id, val) { document.getElementById(id).scrollBy({ left: val, behavior: 'smooth' }); }
+        function openOverlay() { document.getElementById('overlay').classList.remove('hidden'); setTimeout(() => document.getElementById('overlay').classList.add('opacity-100'), 10); }
+        function closeAllPanels() { document.querySelectorAll('.side-panel').forEach(p => p.classList.remove('active')); const overlay = document.getElementById('overlay'); overlay.classList.remove('opacity-100'); setTimeout(() => { overlay.classList.add('hidden'); }, 300); }
+
+        function openRewards() { openOverlay(); document.getElementById('rewards-panel').classList.add('active'); }
+        function openCart() { renderCart(); openOverlay(); document.getElementById('cart-panel').classList.add('active'); }
+
+        function openCustomizer(name, category, price, img) { 
+            currentProductName = name; currentImg = img; basePrice = price; currentCategory = category; selectedToppings.clear();
+            const baseBox = document.getElementById('base-ingredients-box');
+            const baseText = document.getElementById('base-ingredients-text');
+            if(smoothieBases[name]) { baseBox.classList.remove('hidden'); baseText.innerText = smoothieBases[name]; } else { baseBox.classList.add('hidden'); }
+            renderDynamicSelectors(category); renderToppings(category); 
+            document.getElementById('custom-product-name').innerText = name; 
+            updatePriceDisplay(); openOverlay(); document.getElementById('custom-panel').classList.add('active'); 
+        }
+
+        function renderDynamicSelectors(category) {
+            const container = document.getElementById('dynamic-selectors');
+            if (category === 'smoothie' || category === 'refresco') {
+                container.innerHTML = `<p class="text-[10px] font-bold uppercase opacity-40 mb-6 tracking-widest text-black">Tamaño del Vaso</p>
+                <div class="flex gap-2">
+                    <div class="size-option selected" onclick="selectSize('chico', 0, '300 ml', this)"><div class="size-icon-container scale-s">${cupSvg}</div><span class="size-name">Chico</span></div>
+                    <div class="size-option" onclick="selectSize('mediano', 1.5, '400 ml', this)"><div class="size-icon-container scale-m">${cupSvg}</div><span class="size-name">Mediano</span></div>
+                    <div class="size-option" onclick="selectSize('alto', 2.5, '500 ml', this)"><div class="size-icon-container scale-l">${cupSvg}</div><span class="size-name">Alto</span></div>
+                </div>`;
+                currentSizePrice = 0; currentSizeName = 'Chico (300ml)';
+            } else if (category === 'helado') {
+                container.innerHTML = `<p class="text-[10px] font-bold uppercase opacity-40 mb-6 tracking-widest text-black">Recipiente</p>
+                <div class="flex gap-2 text-black">
+                    <div class="size-option selected" onclick="selectSize('mediano', 0, '180 ml', this)"><div class="size-icon-container bowl-m">${iceCreamSvg}</div><span class="size-name">Mediano</span></div>
+                    <div class="size-option" onclick="selectSize('grande', 3, '300 ml', this)"><div class="size-icon-container bowl-l">${iceCreamSvg}</div><span class="size-name">Grande</span></div>
+                </div>`;
+                currentSizePrice = 0; currentSizeName = 'Mediano (180ml)';
+            } else {
+                container.innerHTML = `<p class="text-[10px] font-bold uppercase opacity-40 mb-6">Preferencia</p><div class="flex gap-4"><div class="option-tile selected" onclick="selectTemp('Normal', this)"><span>Normal</span></div><div class="option-tile" onclick="selectTemp('Caliente', this)"><span>Caliente</span></div></div>`;
+                currentSizePrice = 0; currentTemp = 'Normal';
+            }
+        }
+
+        function selectSize(id, supplement, ml, el) { document.querySelectorAll('.size-option').forEach(opt => opt.classList.remove('selected')); el.classList.add('selected'); currentSizePrice = supplement; currentSizeName = id.charAt(0).toUpperCase() + id.slice(1) + ' (' + ml + ')'; updatePriceDisplay(); }
+        function selectTemp(temp, el) { document.querySelectorAll('.option-tile').forEach(opt => opt.classList.remove('selected')); el.classList.add('selected'); currentTemp = temp; }
+
+        function renderToppings(category) { 
+            const container = document.getElementById('toppings-container'); const title = document.getElementById('extras-title');
+            if(!container || !title) return; container.innerHTML = ''; 
+            if(!toppingOptions[category]) { title.style.display = 'none'; return; } title.style.display = 'block';
+            toppingOptions[category].forEach(top => { 
+                const div = document.createElement('div'); div.className = 'topping-item'; 
+                div.onclick = () => { div.classList.toggle('selected'); if(selectedToppings.has(top.name)) selectedToppings.delete(top.name); else selectedToppings.add(top.name); updatePriceDisplay(); }; 
+                div.innerHTML = `<div><span class="font-bold text-[11px] uppercase">${top.name}</span></div><span class="font-bold text-[10px]">+ S/ ${top.price.toFixed(2)}</span>`; 
+                container.appendChild(div); 
+            }); 
+        }
+
+        function updatePriceDisplay() { 
+            let tTotal = 0; if(toppingOptions[currentCategory]) toppingOptions[currentCategory].forEach(t => { if(selectedToppings.has(t.name)) tTotal += t.price; });
+            const total = basePrice + currentSizePrice + tTotal; document.getElementById('custom-total-price').innerText = `S/ ${total.toFixed(2)}`; 
+        }
+
+        function confirmAddToCart() { 
+            let tTotal = 0; if(toppingOptions[currentCategory]) toppingOptions[currentCategory].forEach(t => { if(selectedToppings.has(t.name)) tTotal += t.price; });
+            const finalPrice = basePrice + currentSizePrice + tTotal;
+            let opt = (currentCategory === 'postres' || currentCategory === 'waffles') ? currentTemp : currentSizeName;
+            cart.push({ id: Date.now(), name: currentProductName, option: opt, price: finalPrice, img: currentImg }); 
+            document.getElementById('cart-count').innerText = cart.length; closeAllPanels(); 
+        }
+
+        function renderCart() { 
+            const list = document.getElementById('cart-items-list'); const totalEl = document.getElementById('cart-grand-total'); 
+            if (cart.length === 0) { list.innerHTML = `<p class="text-center py-10 opacity-30 italic">Vacío</p>`; document.getElementById('cart-footer').classList.add('hidden'); return; }
+            document.getElementById('cart-footer').classList.remove('hidden'); list.innerHTML = ''; let gTotal = 0;
+            cart.forEach(item => { 
+                gTotal += item.price; 
+                const div = document.createElement('div'); div.className = 'flex gap-4 py-4 border-b border-black/5 items-center'; 
+                const imgTag = item.img ? `<img src="${item.img}">` : `<div class="cart-img-placeholder">ALLIN</div>`;
+                div.innerHTML = `<div class="cart-img-box">${imgTag}</div><div class="flex-grow"><h4 class="font-serif text-sm font-bold">${item.name}</h4><span class="text-[9px] uppercase font-bold opacity-30">${item.option}</span></div><div class="text-right"><span class="font-bold text-xs block">S/ ${item.price.toFixed(2)}</span><button onclick="removeItem(${item.id})" class="text-[8px] font-bold text-red-400 mt-2 uppercase">Quitar</button></div>`; 
+                list.appendChild(div); 
+            });
+            totalEl.innerText = `S/ ${gTotal.toFixed(2)}`;
+        }
+
+        function removeItem(id) { cart = cart.filter(i => i.id !== id); renderCart(); document.getElementById('cart-count').innerText = cart.length; }
+        function goToCheckout() { if(!cart.length) return; closeAllPanels(); document.getElementById('checkout-page').style.display = 'block'; renderCheckoutSummary(); selectPayment('tarjeta'); window.scrollTo(0,0); }
+        function backFromCheckout() { document.getElementById('checkout-page').style.display = 'none'; }
+
+        function selectPayment(method) { 
+            document.getElementById('radio-tarjeta')?.classList.toggle('active', method === 'tarjeta'); 
+            document.getElementById('radio-yape')?.classList.toggle('active', method === 'yape'); 
+            document.getElementById('card-details-panel').style.display = method === 'tarjeta' ? 'block' : 'none';
+            document.getElementById('qr-panel').style.display = method === 'yape' ? 'block' : 'none';
+        }
+
+        function renderCheckoutSummary() {
+            const list = document.getElementById('checkout-items-list'); const totalEl = document.getElementById('chk-total');
+            list.innerHTML = ''; let gTotal = 0;
+            cart.forEach(item => { 
+                gTotal += item.price; 
+                const div = document.createElement('div'); div.className = 'flex gap-4 items-center mb-6'; 
+                const imgTag = item.img ? `<img src="${item.img}">` : `<div class="cart-img-placeholder text-black">ALLIN</div>`;
+                div.innerHTML = `<div class="cart-img-box">${imgTag}</div><div class="flex-grow text-black"><h4 class="font-serif text-sm font-bold text-black">${item.name}</h4><p class="text-[9px] text-gray-400 mt-1 uppercase text-black">${item.option}</p><span class="font-bold text-xs">S/ ${item.price.toFixed(2)}</span></div>`; 
+                list.appendChild(div); 
+            });
+            totalEl.innerText = `S/ ${gTotal.toFixed(2)}`;
+        }
+
+        function finishOrder() {
+            const fields = ['chk-email', 'chk-name', 'chk-lastname', 'chk-phone', 'chk-address'];
+            let valid = true;
+            fields.forEach(id => { const el = document.getElementById(id); if (el && !el.value.trim()) { el.classList.add('error'); valid = false; } else if (el) { el.classList.remove('error'); } });
+            if (document.getElementById('radio-tarjeta').classList.contains('active')) { ['card-num', 'card-exp', 'card-cvv'].forEach(id => { const el = document.getElementById(id); if (el && !el.value.trim()) { el.classList.add('error'); valid = false; } else if (el) { el.classList.remove('error'); } }); }
+            if (!valid) { document.getElementById('validation-error').classList.remove('hidden'); return; }
+            document.getElementById('checkout-page').style.display = 'none'; document.getElementById('success-modal').style.display = 'flex';
+        }
+
+        function resetApp() { document.getElementById('success-modal').style.display = 'none'; cart = []; document.getElementById('cart-count').innerText = '0'; window.scrollTo({top:0, behavior:'smooth'}); }
+    </script>
+</body>
+</html>
